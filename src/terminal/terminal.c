@@ -5,6 +5,9 @@
 #include <unistd.h>
 #include "terminal.h"
 
+#define ENTER_ALT_SCREEN "\x1b[?1049h\x1b[H"
+#define LEAVE_ALT_SCREEN "\x1b[?1049l"
+
 typedef struct s_original {
     struct termios settings;
     volatile sig_atomic_t raw_enabled;
@@ -31,6 +34,7 @@ void terminal_restore(void) {
     if (!g_original.raw_enabled) {
         return;
     }
+    terminal_write(LEAVE_ALT_SCREEN, sizeof(LEAVE_ALT_SCREEN) - 1);
     tcsetattr(STDIN_FILENO, TCSAFLUSH, &g_original.settings);
     g_original.raw_enabled = 0;
 }
@@ -62,5 +66,5 @@ int terminal_start(void) {
         g_original.raw_enabled = 0;
         return -1;
     }
-    return 0;
+    return terminal_write(ENTER_ALT_SCREEN, sizeof(ENTER_ALT_SCREEN) - 1);
 }
