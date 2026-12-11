@@ -52,7 +52,7 @@ int terminal_start(void) {
     if (tcgetattr(STDIN_FILENO, &g_original.settings) == -1) {
         return -1;
     }
-    if (atexit(terminal_restore) != 0) {
+    if (atexit(terminal_restore) != 0 || terminal_catch_signals() == -1) {
         return -1;
     }
     struct termios raw = g_original.settings;
