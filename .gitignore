@@ -1,0 +1,12 @@
+# Binaire et fichiers de compilation
+/plume
+*.o
+*.d
+obj/
+
+# Compilation de débogage (make debug)
+debug/
+
+# Fichiers du système et des éditeurs
+.DS_Store
+*.swp
