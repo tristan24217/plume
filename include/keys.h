@@ -3,6 +3,9 @@
 
 #include <stddef.h>
 
+#define CTRL(key) ((key) & 0x1f)
+#define INPUT_CAPACITY 64
+
 enum e_key {
     KEY_ENTER = 13,
     KEY_ESCAPE = 27,
@@ -19,6 +22,12 @@ enum e_key {
     KEY_UNKNOWN
 };
 
+typedef struct s_input {
+    unsigned char bytes[INPUT_CAPACITY];
+    size_t size;
+} t_input;
+
 size_t decode_key(const unsigned char *bytes, size_t size, int *key);
+int read_key(t_input *input, int *key);
 
 #endif
