@@ -1,0 +1,16 @@
+#ifndef TEST_H
+#define TEST_H
+
+typedef struct s_report {
+    int passed;
+    int failed;
+} t_report;
+
+#define STRINGIFY(x) #x
+#define TO_STRING(x) STRINGIFY(x)
+#define LOCATION __FILE__ ":" TO_STRING(__LINE__)
+#define CHECK(report, condition) check(report, condition, LOCATION, #condition)
+
+void check(t_report *report, int condition, const char *location, const char *text);
+
+#endif
