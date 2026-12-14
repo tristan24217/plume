@@ -6,7 +6,7 @@
 #include "terminal.h"
 
 #define ENTER_ALT_SCREEN "\x1b[?1049h\x1b[H"
-#define LEAVE_ALT_SCREEN "\x1b[?1049l"
+#define LEAVE_ALT_SCREEN "\x1b[?25h\x1b[?1049l"
 
 typedef struct s_original {
     struct termios settings;
