@@ -33,10 +33,24 @@ static int fail(const char *message) {
     return EXIT_FAILURE;
 }
 
+static void print_size(void) {
+    char line[64];
+    t_size size;
+    int length;
+
+    if (terminal_get_size(&size) == -1) {
+        length = snprintf(line, sizeof(line), "fenêtre : taille inconnue\r\n");
+    } else {
+        length = snprintf(line, sizeof(line), "fenêtre : %d lignes, %d colonnes\r\n", size.rows, size.cols);
+    }
+    terminal_write(line, (size_t)length);
+}
+
 int main(void) {
     if (terminal_start() == -1) {
         return fail("plume: impossible de préparer le terminal");
     }
+    print_size();
     t_input input = {.size = 0};
     int key = 0;
     while (key != CTRL('q')) {
