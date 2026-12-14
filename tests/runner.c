@@ -13,6 +13,7 @@ void check(t_report *report, int condition, const char *location, const char *te
 int main(void) {
     t_report report = {0, 0};
     test_decode(&report);
+    test_output(&report);
 
     printf("%d tests réussis, %d échoués\n", report.passed, report.failed);
     return report.failed != 0;
