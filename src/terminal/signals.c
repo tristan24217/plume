@@ -8,6 +8,10 @@ static void handle_signal(int signum) {
     raise(signum);
 }
 
+static void wake_up(int signum) {
+    (void)signum;
+}
+
 static int catch_signal(int signum, const struct sigaction *action) {
     struct sigaction current;
 
@@ -29,5 +33,6 @@ int terminal_catch_signals(void) {
             return -1;
         }
     }
-    return 0;
+    action.sa_handler = wake_up;
+    return sigaction(SIGWINCH, &action, NULL);
 }
