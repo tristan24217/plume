@@ -34,7 +34,41 @@ static void test_narrow(t_report *r) {
     CHECK(r, draws((t_size){.rows = 1, .cols = 17}, BEGIN "~plume 0.1.0-dev\x1b[K" END));
 }
 
+static int draws_file(t_size size, const char *text, size_t text_size, const char *expected) {
+    t_editor editor = {.path = "fichier.c", .size = size};
+    t_output out;
+
+    lines_init(&editor.lines);
+    output_init(&out);
+    lines_split(&editor.lines, text, text_size);
+    screen_draw(&out, &editor);
+    size_t length = strlen(expected);
+    int same = out.size == length && memcmp(out.data, expected, length) == 0;
+    output_free(&out);
+    lines_free(&editor.lines);
+    return same;
+}
+
+#define DRAWS_FILE(size, text, expected) draws_file(size, text, sizeof(text) - 1, expected)
+
+static void test_file_lines(t_report *r) {
+    t_size size = {.rows = 4, .cols = 10};
+
+    CHECK(r, DRAWS_FILE(size, "int a;\nint b;\n", BEGIN "int a;\x1b[K" NL "int b;\x1b[K" NL EMPTY_ROW NL EMPTY_ROW END));
+    CHECK(r, DRAWS_FILE(size, "", BEGIN EMPTY_ROW NL EMPTY_ROW NL EMPTY_ROW NL EMPTY_ROW END));
+    CHECK(r, DRAWS_FILE(size, "0123456789abc\n\n", BEGIN "0123456789\x1b[K" NL "\x1b[K" NL EMPTY_ROW NL EMPTY_ROW END));
+    CHECK(r, DRAWS_FILE(size, "a\tb\x1b[2Jc\x7f", BEGIN "a?b?[2Jc?\x1b[K" NL EMPTY_ROW NL EMPTY_ROW NL EMPTY_ROW END));
+}
+
+static void test_more_lines_than_rows(t_report *r) {
+    t_size size = {.rows = 2, .cols = 10};
+
+    CHECK(r, DRAWS_FILE(size, "un\ndeux\ntrois\n", BEGIN "un\x1b[K" NL "deux\x1b[K" END));
+}
+
 void test_draw(t_report *report) {
     test_layout(report);
     test_narrow(report);
+    test_file_lines(report);
+    test_more_lines_than_rows(report);
 }
