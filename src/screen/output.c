@@ -1,3 +1,5 @@
+#include <stdarg.h>
+#include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -62,6 +64,26 @@ int output_append(t_output *out, const char *text, size_t length) {
 
 int output_append_str(t_output *out, const char *text) {
     return output_append(out, text, strlen(text));
+}
+
+int output_appendf(t_output *out, const char *format, ...) {
+    va_list args;
+
+    if (out->failed) {
+        return -1;
+    }
+    va_start(args, format);
+    int length = vsnprintf(NULL, 0, format, args);
+    va_end(args);
+    if (length < 0 || reserve(out, (size_t)length + 1) == -1) {
+        out->failed = 1;
+        return -1;
+    }
+    va_start(args, format);
+    vsnprintf(out->data + out->size, (size_t)length + 1, format, args);
+    va_end(args);
+    out->size += (size_t)length;
+    return 0;
 }
 
 int output_flush(t_output *out) {
