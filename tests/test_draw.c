@@ -3,7 +3,7 @@
 #include "screen.h"
 
 #define BEGIN "\x1b[?25l\x1b[H"
-#define END "\x1b[H\x1b[?25h"
+#define END "\x1b[1;1H\x1b[?25h"
 #define EMPTY_ROW "~\x1b[K"
 #define WELCOME_ROW "~ plume 0.1.0-dev\x1b[K"
 #define NL "\r\n"

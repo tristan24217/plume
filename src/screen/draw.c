@@ -61,5 +61,6 @@ static void draw_rows(t_output *out, const t_editor *editor) {
 void screen_draw(t_output *out, const t_editor *editor) {
     output_append_str(out, HIDE_CURSOR CURSOR_HOME);
     draw_rows(out, editor);
-    output_append_str(out, CURSOR_HOME SHOW_CURSOR);
+    output_appendf(out, "\x1b[%zu;%zuH", editor->cursor.row + 1, editor->cursor.col + 1);
+    output_append_str(out, SHOW_CURSOR);
 }
