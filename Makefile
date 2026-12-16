@@ -67,8 +67,8 @@ $(TEST_BIN): $(TEST_OBJ) $(OBJ_LIB)
 	@$(call announce,$(LIME),LD,$@)
 	$(Q)$(CC) $(LDFLAGS) $(TEST_OBJ) $(OBJ_LIB) -o $@
 
-test: $(TEST_BIN)
-	@$(call announce,$(LIME),RUN,$<)
+test: $(NAME) $(TEST_BIN)
+	@$(call announce,$(LIME),RUN,$(TEST_BIN))
 	$(Q)./$(TEST_BIN)
 
 debug:

@@ -73,6 +73,9 @@ int main(int argc, char **argv) {
         }
         int status = read_key(&input, &key);
         if (status == -1) {
+            return fail("plume: lecture du clavier", &editor, &out);
+        }
+        if (status == 1) {
             editor_move_cursor(&editor, key);
         }
         t_size new_size = current_size();
