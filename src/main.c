@@ -1,6 +1,9 @@
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "editor.h"
+#include "file.h"
 #include "keys.h"
 #include "screen.h"
 #include "terminal.h"
@@ -30,16 +33,36 @@ static int fail(const char *message, t_editor *editor, t_output *out) {
     return EXIT_FAILURE;
 }
 
-int main(void) {
+static int open_file(t_editor *editor, const char *path) {
+    editor->path = path;
+    if (path == NULL) {
+        return 0;
+    }
+    if (file_load(path, &editor->lines) == 0 || errno == ENOENT) {
+        return 0;
+    }
+    fprintf(stderr, "plume: %s: %s\n", path, strerror(errno));
+    return -1;
+}
+
+int main(int argc, char **argv) {
     t_editor editor = {.path = NULL};
     t_output out;
 
+    if (argc > 2) {
+        fprintf(stderr, "usage: plume [fichier]\n");
+        return 2;
+    }
     lines_init(&editor.lines);
     output_init(&out);
+    if (open_file(&editor, argc == 2 ? argv[1] : NULL) == -1) {
+        release(&editor, &out);
+        return EXIT_FAILURE;
+    }
     if (terminal_start() == -1) {
         return fail("plume: impossible de préparer le terminal", &editor, &out);
     }
-    t_size size = current_size();
+    editor.size = current_size();
     t_input input = {.size = 0};
     int key = 0;
     int redraw = 1;
@@ -53,7 +76,7 @@ int main(void) {
             return fail("plume: lecture du clavier", &editor, &out);
         }
         t_size new_size = current_size();
-        redraw = status == 1 || !same_size(size, new_size);
+        redraw = status == 1 || !same_size(editor.size, new_size);
         editor.size = new_size;
     }
     release(&editor, &out);
