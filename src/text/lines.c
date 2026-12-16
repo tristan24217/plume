@@ -48,6 +48,27 @@ int lines_append(t_lines *lines, const char *chars, size_t length) {
     return 0;
 }
 
+int lines_split(t_lines *lines, const char *text, size_t size) {
+    size_t start = 0;
+
+    while (start < size) {
+        const char *newline = memchr(text + start, '\n', size - start);
+        size_t end = size;
+        if (newline != NULL) {
+            end = (size_t)(newline - text);
+        }
+        size_t length = end - start;
+        if (newline != NULL && length > 0 && text[end - 1] == '\r') {
+            length--;
+        }
+        if (lines_append(lines, text + start, length) == -1) {
+            return -1;
+        }
+        start = end + 1;
+    }
+    return 0;
+}
+
 void lines_free(t_lines *lines) {
     for (size_t i = 0; i < lines->count; i++) {
         free(lines->items[i].chars);

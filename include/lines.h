@@ -16,6 +16,7 @@ typedef struct s_lines {
 
 void lines_init(t_lines *lines);
 int lines_append(t_lines *lines, const char *chars, size_t length);
+int lines_split(t_lines *lines, const char *text, size_t size);
 void lines_free(t_lines *lines);
 
 #endif
