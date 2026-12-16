@@ -15,6 +15,7 @@ int main(void) {
     test_decode(&report);
     test_output(&report);
     test_draw(&report);
+    test_lines(&report);
 
     printf("%d tests réussis, %d échoués\n", report.passed, report.failed);
     return report.failed != 0;
