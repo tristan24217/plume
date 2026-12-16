@@ -9,10 +9,12 @@
 #define NL "\r\n"
 
 static int draws(t_size size, const char *expected) {
+    t_editor editor = {.path = NULL, .size = size};
     t_output out;
 
+    lines_init(&editor.lines);
     output_init(&out);
-    screen_draw(&out, size);
+    screen_draw(&out, &editor);
     size_t length = strlen(expected);
     int same = out.size == length && memcmp(out.data, expected, length) == 0;
     output_free(&out);

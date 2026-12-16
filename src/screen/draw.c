@@ -24,7 +24,9 @@ static void draw_welcome(t_output *out, int cols) {
     output_append(out, WELCOME, (size_t)length);
 }
 
-static void draw_rows(t_output *out, t_size size) {
+static void draw_rows(t_output *out, const t_editor *editor) {
+    t_size size = editor->size;
+
     for (int row = 0; row < size.rows; row++) {
         if (row == size.rows / 3) {
             draw_welcome(out, size.cols);
@@ -38,8 +40,8 @@ static void draw_rows(t_output *out, t_size size) {
     }
 }
 
-void screen_draw(t_output *out, t_size size) {
+void screen_draw(t_output *out, const t_editor *editor) {
     output_append_str(out, HIDE_CURSOR CURSOR_HOME);
-    draw_rows(out, size);
+    draw_rows(out, editor);
     output_append_str(out, CURSOR_HOME SHOW_CURSOR);
 }
