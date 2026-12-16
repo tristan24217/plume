@@ -66,9 +66,22 @@ static void test_more_lines_than_rows(t_report *r) {
     CHECK(r, DRAWS_FILE(size, "un\ndeux\ntrois\n", BEGIN "un\x1b[K" NL "deux\x1b[K" END));
 }
 
+static void test_cursor_position(t_report *r) {
+    t_editor editor = {.path = "fichier.c", .size = {.rows = 1, .cols = 10}, .cursor = {.row = 2, .col = 5}};
+    t_output out;
+
+    lines_init(&editor.lines);
+    output_init(&out);
+    screen_draw(&out, &editor);
+    const char *expected = BEGIN EMPTY_ROW "\x1b[3;6H\x1b[?25h";
+    CHECK(r, out.size == strlen(expected) && memcmp(out.data, expected, out.size) == 0);
+    output_free(&out);
+}
+
 void test_draw(t_report *report) {
     test_layout(report);
     test_narrow(report);
     test_file_lines(report);
     test_more_lines_than_rows(report);
+    test_cursor_position(report);
 }
