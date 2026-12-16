@@ -73,7 +73,7 @@ int main(int argc, char **argv) {
         }
         int status = read_key(&input, &key);
         if (status == -1) {
-            return fail("plume: lecture du clavier", &editor, &out);
+            editor_move_cursor(&editor, key);
         }
         t_size new_size = current_size();
         redraw = status == 1 || !same_size(editor.size, new_size);

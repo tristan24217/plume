@@ -16,4 +16,6 @@ typedef struct s_editor {
     t_position cursor;
 } t_editor;
 
+void editor_move_cursor(t_editor *editor, int key);
+
 #endif
