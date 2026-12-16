@@ -17,5 +17,6 @@ void test_output(t_report *report);
 void test_draw(t_report *report);
 void test_lines(t_report *report);
 void test_file(t_report *report);
+void test_cursor(t_report *report);
 
 #endif
