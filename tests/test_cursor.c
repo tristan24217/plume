@@ -53,9 +53,43 @@ static void test_empty_document(t_report *r) {
     CHECK(r, stays);
 }
 
+static int pages(size_t row, int key, size_t expected_row, size_t expected_col) {
+    t_editor editor = {.path = "fichier.c", .size = {.rows = 5, .cols = 40}, .cursor = {.row = row, .col = 4}};
+
+    lines_init(&editor.lines);
+    for (int i = 0; i < 12; i++) {
+        lines_append(&editor.lines, i == 11 ? "xy" : "ligne", i == 11 ? 2 : 5);
+    }
+    editor_move_cursor(&editor, key);
+    lines_free(&editor.lines);
+    return editor.cursor.row == expected_row && editor.cursor.col == expected_col;
+}
+
+static void test_pages(t_report *r) {
+    CHECK(r, pages(0, KEY_PAGE_DOWN, 5, 4));
+    CHECK(r, pages(5, KEY_PAGE_DOWN, 10, 4));
+    CHECK(r, pages(8, KEY_PAGE_DOWN, 11, 2));
+    CHECK(r, pages(11, KEY_PAGE_DOWN, 11, 2));
+    CHECK(r, pages(10, KEY_PAGE_UP, 5, 4));
+    CHECK(r, pages(3, KEY_PAGE_UP, 0, 4));
+    CHECK(r, pages(0, KEY_PAGE_UP, 0, 4));
+}
+
+static void test_pages_empty_document(t_report *r) {
+    t_editor editor = {.path = "nouveau.c", .size = {.rows = 5, .cols = 40}};
+
+    lines_init(&editor.lines);
+    editor_move_cursor(&editor, KEY_PAGE_DOWN);
+    CHECK(r, editor.cursor.row == 0 && editor.cursor.col == 0);
+    editor_move_cursor(&editor, KEY_PAGE_UP);
+    CHECK(r, editor.cursor.row == 0 && editor.cursor.col == 0);
+}
+
 void test_cursor(t_report *report) {
     test_horizontal(report);
     test_vertical(report);
     test_other_keys(report);
     test_empty_document(report);
+    test_pages(report);
+    test_pages_empty_document(report);
 }
