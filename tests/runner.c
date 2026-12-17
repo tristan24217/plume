@@ -18,6 +18,7 @@ int main(void) {
     test_lines(&report);
     test_file(&report);
     test_cursor(&report);
+    test_update(&report);
 
     printf("%d tests réussis, %d échoués\n", report.passed, report.failed);
     return report.failed != 0;
