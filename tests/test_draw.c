@@ -78,10 +78,26 @@ static void test_cursor_position(t_report *r) {
     output_free(&out);
 }
 
+static void test_scrolled(t_report *r) {
+    t_editor editor = {.path = "fichier.c", .size = {.rows = 2, .cols = 10}, .cursor = {.row = 3, .col = 1}, .row_offset = 2};
+    t_output out;
+    const char text[] = "un\ndeux\ntrois\nquatre\n";
+
+    lines_init(&editor.lines);
+    output_init(&out);
+    lines_split(&editor.lines, text, sizeof(text) - 1);
+    screen_draw(&out, &editor);
+    const char *expected = BEGIN "trois\x1b[K" NL "quatre\x1b[K\x1b[2;2H\x1b[?25h";
+    CHECK(r, out.size == strlen(expected) && memcmp(out.data, expected, out.size) == 0);
+    output_free(&out);
+    lines_free(&editor.lines);
+}
+
 void test_draw(t_report *report) {
     test_layout(report);
     test_narrow(report);
     test_file_lines(report);
     test_more_lines_than_rows(report);
     test_cursor_position(report);
+    test_scrolled(report);
 }
