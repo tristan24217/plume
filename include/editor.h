@@ -14,6 +14,7 @@ typedef struct s_editor {
     const char *path;
     t_size size;
     t_position cursor;
+    size_t row_offset;
 } t_editor;
 
 void editor_move_cursor(t_editor *editor, int key);
