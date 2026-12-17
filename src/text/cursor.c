@@ -30,6 +30,18 @@ static void move_right(t_editor *editor) {
     }
 }
 
+static void move_page(t_editor *editor, int key) {
+    t_position *cursor = &editor->cursor;
+    size_t rows = (size_t)editor->size.rows;
+
+    if (key == KEY_PAGE_UP) {
+        cursor->row = cursor->row > rows ? cursor->row - rows : 0;
+    } else if (editor->lines.count > 0) {
+        size_t last = editor->lines.count - 1;
+        cursor->row = last - cursor->row > rows ? cursor->row + rows : last;
+    }
+}
+
 void editor_move_cursor(t_editor *editor, int key) {
     t_position *cursor = &editor->cursor;
 
@@ -45,6 +57,8 @@ void editor_move_cursor(t_editor *editor, int key) {
         cursor->col = 0;
     } else if (key == KEY_END) {
         cursor->col = line_length(editor, cursor->row);
+    } else if (key == KEY_PAGE_UP || key == KEY_PAGE_DOWN) {
+        move_page(editor, key);
     }
     size_t length = line_length(editor, cursor->row);
     if (cursor->col > length) {
