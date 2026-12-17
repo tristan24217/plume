@@ -17,5 +17,6 @@ typedef struct s_editor {
 } t_editor;
 
 void editor_move_cursor(t_editor *editor, int key);
+int editor_update(t_editor *editor, int status, int key, t_size size);
 
 #endif

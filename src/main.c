@@ -17,10 +17,6 @@ static t_size current_size(void) {
     return size;
 }
 
-static int same_size(t_size a, t_size b) {
-    return a.rows == b.rows && a.cols == b.cols;
-}
-
 static void release(t_editor *editor, t_output *out) {
     lines_free(&editor->lines);
     output_free(out);
@@ -75,12 +71,7 @@ int main(int argc, char **argv) {
         if (status == -1) {
             return fail("plume: lecture du clavier", &editor, &out);
         }
-        if (status == 1) {
-            editor_move_cursor(&editor, key);
-        }
-        t_size new_size = current_size();
-        redraw = status == 1 || !same_size(editor.size, new_size);
-        editor.size = new_size;
+        redraw = editor_update(&editor, status, key, current_size());
     }
     release(&editor, &out);
     return EXIT_SUCCESS;
